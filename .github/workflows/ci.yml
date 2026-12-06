@@ -56,9 +56,18 @@ jobs:
           docker compose config --quiet
           docker run --rm --entrypoint promtool -v "$PWD/monitoring:/etc/prometheus:ro" prom/prometheus:v3.2.1 check config /etc/prometheus/prometheus.yml
           docker run --rm --entrypoint /bin/amtool -v "$PWD/monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro" prom/alertmanager:v0.28.1 check-config /etc/alertmanager/alertmanager.yml
-          docker run --rm -v "$PWD/monitoring/config.alloy:/etc/alloy/config.alloy:ro" grafana/alloy:v1.8.3 validate /etc/alloy/config.alloy
+          docker run --rm -v "$PWD/monitoring/config.alloy:/etc/alloy/config.alloy:ro" grafana/alloy:v1.22.0 validate /etc/alloy/config.alloy
       - name: Validar Loki
         run: docker run --rm -v "$PWD/monitoring/loki.yml:/etc/loki/config.yaml:ro" grafana/loki:3.4.2 -config.file=/etc/loki/config.yaml -verify-config=true
+      - name: Comprobar monitoreo en ejecución
+        run: |
+          docker compose up -d --no-build
+          docker compose exec -T app node -e "$(cat scripts/stack-smoke.js)"
+      - name: Comprobar alerta de caída
+        run: |
+          docker compose stop app
+          node scripts/check-alert.js
+          docker compose start app
       - name: Guardar imagen verificada
         run: docker save tareas-devops:local -o /tmp/app-image.tar
       - uses: actions/upload-artifact@v4

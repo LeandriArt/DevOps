@@ -41,7 +41,7 @@ services:
       - loki-data:/loki
     restart: unless-stopped
   alloy:
-    image: grafana/alloy:v1.8.3
+    image: grafana/alloy:v1.22.0
     command: ["run", "/etc/alloy/config.alloy"]
     volumes:
       - ./monitoring/config.alloy:/etc/alloy/config.alloy:ro
