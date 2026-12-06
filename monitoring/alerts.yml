@@ -1,0 +1,16 @@
+groups:
+  - name: tareas
+    rules:
+      - alert: AppDown
+        expr: up{job="tareas"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "La aplicación no responde desde hace un minuto"
+      - alert: HttpServerErrors
+        expr: increase(app_errors_total[5m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "Se detectaron errores HTTP 5xx en los últimos cinco minutos"

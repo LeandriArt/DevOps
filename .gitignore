@@ -1,3 +1,9 @@
 node_modules/
 coverage/
-package-lock.json
+data/
+logs/
+.env
+*.log
+*.sqlite*
+.build/
+.codex-finalizer/

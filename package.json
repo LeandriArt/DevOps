@@ -1,15 +1,45 @@
 {
-  "name": "plantilla-devops-itla",
-  "version": "1.0.0",
-  "description": "Plantilla base para la Práctica 3 y el Proyecto Final de Electiva 1: Introducción a DevOps (ITLA)",
+  "name": "tareas-devops-itla",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Proyecto final DevOps ITLA: tareas, SQLite, CI/CD y observabilidad",
   "main": "src/server.js",
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "start": "node src/server.js",
-    "test": "jest --coverage",
-    "lint": "node --check src/app.js && node --check src/server.js"
+    "dev": "node --watch src/server.js",
+    "lint": "eslint .",
+    "test": "jest --coverage --runInBand",
+    "test:unit": "jest tests/store.test.js --runInBand",
+    "test:integration": "jest tests/app.test.js --runInBand",
+    "smoke": "node scripts/smoke.js",
+    "monitor": "node scripts/monitor.js"
   },
-  "license": "MIT",
-  "engines": { "node": ">=20" },
-  "dependencies": { "express": "^4.21.2" },
-  "devDependencies": { "jest": "^29.7.0", "supertest": "^7.0.0" }
+  "dependencies": {
+    "express": "4.22.3"
+  },
+  "devDependencies": {
+    "eslint": "9.39.4",
+    "@eslint/js": "9.39.4",
+    "globals": "16.4.0",
+    "jest": "29.7.0",
+    "supertest": "7.3.2"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": [
+      "src/app.js",
+      "src/store.js"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "branches": 80,
+        "functions": 90,
+        "lines": 90,
+        "statements": 90
+      }
+    }
+  }
 }

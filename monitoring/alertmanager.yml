@@ -1,0 +1,10 @@
+global:
+  resolve_timeout: 1m
+route:
+  receiver: demo
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 1h
+receivers:
+  - name: demo
+# Alertas visibles en localhost:9093. No se envían correos sin configurar un receptor.

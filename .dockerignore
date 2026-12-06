@@ -1,3 +1,10 @@
 node_modules
 coverage
 .git
+data
+logs
+.env
+docs
+tests
+.build
+.codex-finalizer

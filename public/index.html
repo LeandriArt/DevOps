@@ -1,41 +1,12 @@
 <!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tareas DevOps — ITLA</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
-    h1 { color: #1f3b63; } li.hecha { text-decoration: line-through; color: #777; }
-    form { display: flex; gap: 8px; } input { flex: 1; padding: 8px; } button { padding: 8px 14px; }
-  </style>
-</head>
-<body>
-  <h1>Lista de tareas</h1>
-  <p id="aviso">Versión estática (GitHub Pages). Ejecuta <code>npm start</code> para usar la API.</p>
-  <form id="f"><input id="t" placeholder="Nueva tarea" required><button>Agregar</button></form>
-  <ul id="l"></ul>
-  <script>
-    const l = document.getElementById('l');
-    async function cargar() {
-      try {
-        const r = await fetch('/api/tareas'); if (!r.ok) throw 0;
-        document.getElementById('aviso').hidden = true;
-        l.innerHTML = '';
-        (await r.json()).forEach(t => {
-          const li = document.createElement('li'); li.textContent = t.titulo;
-          if (t.completada) li.className = 'hecha';
-          li.onclick = async () => { await fetch('/api/tareas/' + t.id, { method: 'PATCH' }); cargar(); };
-          l.appendChild(li);
-        });
-      } catch (e) { /* sin API: modo estático */ }
-    }
-    document.getElementById('f').onsubmit = async e => {
-      e.preventDefault();
-      await fetch('/api/tareas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ titulo: document.getElementById('t').value }) });
-      document.getElementById('t').value = ''; cargar();
-    };
-    cargar();
-  </script>
-</body>
-</html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tareas | DevOps ITLA</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<body><main>
+<header><div class="brand">ITLA <span>/ DEVOPS LAB</span></div><span id="conexion" class="badge">Conectando…</span></header>
+<section class="intro"><p class="eyebrow">PROYECTO FINAL · ELECTIVA 1</p><h1>Organiza el trabajo.<br><span>Automatiza la entrega.</span></h1><p>Un espacio para tus tareas, con datos persistentes y un pipeline que verifica cada cambio.</p></section>
+<section class="stats" aria-label="Resumen"><article><span>Total de tareas</span><strong id="total">0</strong></article><article><span>En progreso</span><strong id="pendientes">0</strong></article><article><span>Completadas</span><strong id="completadas">0</strong></article></section>
+<section class="board"><div class="board-title"><h2>Mis tareas</h2><span>SQLite · Express · Docker</span></div>
+<form id="form"><label for="titulo">Nueva tarea</label><div class="entry"><input id="titulo" maxlength="120" placeholder="Ej. Verificar el pipeline de integración" required autocomplete="off"><button id="agregar">+ Agregar tarea</button></div></form>
+<p id="mensaje" role="status" aria-live="polite"></p><div class="filters" role="group" aria-label="Filtrar tareas"><button data-filter="todas" aria-pressed="true">Todas</button><button data-filter="pendientes" aria-pressed="false">Pendientes</button><button data-filter="completadas" aria-pressed="false">Completadas</button></div>
+<ul id="lista"></ul><p id="vacio">Todavía no tienes tareas. Agrega la primera para comenzar.</p></section>
+<footer><span>Leandri Arturo Alcantara Ceballos · ITLA</span><nav><a href="/health" target="_blank" rel="noopener">Estado de la API ↗</a><a href="/metrics" target="_blank" rel="noopener">Métricas ↗</a></nav></footer>
+</main><dialog id="editar"><form id="edit-form"><h2>Editar tarea</h2><label for="edit-title">Título</label><input id="edit-title" maxlength="120" required><div class="actions"><button type="button" id="cancel-edit" class="secondary">Cancelar</button><button>Guardar cambios</button></div><p id="edit-error" role="status"></p></form></dialog></body></html>

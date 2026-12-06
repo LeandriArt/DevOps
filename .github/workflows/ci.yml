@@ -1,47 +1,133 @@
-# Pipeline CI/CD: se ejecuta en cada push y pull request.
 name: CI/CD
-
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
-
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  build-test:
-    name: Build y pruebas
+  quality:
+    name: Calidad y pruebas
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - run: npm install
-      - name: Revisión estática
-        run: npm run lint
-      - name: Pruebas con cobertura
-        run: npm test
-      - name: Construir imagen Docker
-        run: docker build -t plantilla-devops-itla:${{ github.sha }} .
-
-  deploy-pages:
-    name: Despliegue a GitHub Pages
-    needs: build-test
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cobertura
+          path: coverage/
+  container:
+    name: Docker y despliegue temporal
+    needs: quality
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/setup-node@v4
         with:
-          path: public
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          node-version: 24
+      - name: Construir e iniciar aplicación
+        run: docker compose up -d --build app
+      - name: Esperar y verificar frontend, API y métricas
+        run: |
+          for attempt in $(seq 1 30); do
+            if npm run smoke; then exit 0; fi
+            sleep 2
+          done
+          exit 1
+      - name: Comprobar persistencia tras recrear contenedor
+        run: |
+          curl --fail -H 'Content-Type: application/json' -d '{"titulo":"Persistencia CI"}' http://localhost:3000/api/tareas
+          docker compose up -d --force-recreate --wait app
+          curl --fail http://localhost:3000/api/tareas | grep 'Persistencia CI'
+      - name: Validar reglas de monitoreo
+        run: |
+          docker compose config --quiet
+          docker run --rm --entrypoint promtool -v "$PWD/monitoring:/etc/prometheus:ro" prom/prometheus:v3.2.1 check config /etc/prometheus/prometheus.yml
+          docker run --rm --entrypoint /bin/amtool -v "$PWD/monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro" prom/alertmanager:v0.28.1 check-config /etc/alertmanager/alertmanager.yml
+          docker run --rm -v "$PWD/monitoring/config.alloy:/etc/alloy/config.alloy:ro" grafana/alloy:v1.8.3 validate /etc/alloy/config.alloy
+      - name: Validar Loki
+        run: docker run --rm -v "$PWD/monitoring/loki.yml:/etc/loki/config.yaml:ro" grafana/loki:3.4.2 -config.file=/etc/loki/config.yaml -verify-config=true
+      - name: Guardar imagen verificada
+        run: docker save tareas-devops:local -o /tmp/app-image.tar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: imagen-docker
+          path: /tmp/app-image.tar
+          retention-days: 3
+      - name: Logs de la ejecución
+        if: always()
+        run: docker compose logs --no-color > container.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs-contenedor
+          path: container.log
+      - name: Limpiar entorno temporal
+        if: always()
+        run: docker compose down -v
+  publish:
+    name: Publicar imagen en GHCR
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: container
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.image.outputs.name }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: imagen-docker
+          path: /tmp/image
+      - run: docker load -i /tmp/image/app-image.tar
+      - id: image
+        shell: bash
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+          echo "name=$IMAGE" >> "$GITHUB_OUTPUT"
+          docker tag tareas-devops:local "$IMAGE"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: docker push "${{ steps.image.outputs.name }}"
+  deploy:
+    name: Despliegue permanente
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: publish
+    runs-on: [self-hosted, linux, devops-demo]
+    environment: demo
+    concurrency:
+      group: permanent-demo
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Descargar imagen y desplegar
+        env:
+          APP_IMAGE: ${{ needs.publish.outputs.image }}
+        run: |
+          docker compose pull app
+          docker compose up -d --no-build --wait --wait-timeout 120
+          curl --fail http://127.0.0.1:3000/health
