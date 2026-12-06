@@ -105,7 +105,7 @@ jobs:
       - id: image
         shell: bash
         run: |
-          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}-tareas-itla:${GITHUB_SHA}"
           echo "name=$IMAGE" >> "$GITHUB_OUTPUT"
           docker tag tareas-devops:local "$IMAGE"
       - uses: docker/login-action@v3

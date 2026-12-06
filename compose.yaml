@@ -2,7 +2,9 @@ name: tareas-devops
 services:
   app:
     image: ${APP_IMAGE:-tareas-devops:local}
-    build: .
+    build:
+      context: .
+      provenance: false
     ports:
       - "127.0.0.1:${APP_PORT:-3000}:3000"
     environment:

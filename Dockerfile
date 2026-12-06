@@ -1,4 +1,5 @@
 FROM node:24-alpine
+LABEL org.opencontainers.image.source="https://github.com/LeandriArt/DevOps"
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --omit=dev && npm cache clean --force && mkdir /app/data && chown node:node /app/data
