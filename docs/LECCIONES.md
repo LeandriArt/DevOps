@@ -26,4 +26,10 @@ El lockfile y npm ci fijan dependencias. Una etiqueta por SHA identifica la vers
 
 ## Limitaciones encontradas durante la preparación
 
-La terminal de esta sesión no pudo resolver GitHub ni npm por red. El repositorio nuevo permite lectura, pero la integración de GitHub rechazó escribir con 403. Se usaron dependencias disponibles localmente para avanzar. Las verificaciones efectivamente ejecutadas y cualquier bloqueo final se registran en VERIFICACION.md.
+La terminal de esta sesión no pudo resolver GitHub ni npm por red. El repositorio nuevo permite lectura, pero la integración de GitHub rechazó escribir con 403. Se usaron dependencias disponibles localmente para avanzar. La publicación del código se completó mediante Git en VS Code. El pipeline permitió comprobar Docker y el stack en un runner Linux. Las verificaciones efectivamente ejecutadas se registran en VERIFICACION.md.
+
+## Compatibilidad durante la ejecución en GitHub
+
+La primera ejecución pasó las pruebas, Docker y la persistencia, pero falló al invocar validate con una versión de Alloy que no incluía ese comando. Se alineó la imagen de Alloy con la validación y se añadieron comprobaciones del stack en ejecución. Así se comprobó el flujo completo de logs, métricas y alertas.
+
+La publicación de la imagen también mostró un rechazo del registro después de subir las capas. Se añadió la etiqueta OCI que vincula la imagen al repositorio, se eligió un nombre propio para el paquete y se desactivó el manifiesto adicional de procedencia en el build de la demo. El pipeline vuelve a verificar la imagen antes de publicarla.

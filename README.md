@@ -1,5 +1,7 @@
 # Tareas DevOps — ITLA
 
+[![CI/CD](https://github.com/LeandriArt/DevOps/actions/workflows/ci.yml/badge.svg)](https://github.com/LeandriArt/DevOps/actions/workflows/ci.yml)
+
 Proyecto final de Electiva 1, Introducción a DevOps. Autor: Leandri Arturo Alcantara Ceballos, matrícula 20252031.
 
 Aplicación web para crear, editar, completar y eliminar tareas. Express sirve el frontend HTML/CSS/JavaScript y una API REST. SQLite conserva los datos entre reinicios. El pipeline verifica el código y el contenedor antes de publicar una imagen.
@@ -57,7 +59,7 @@ Archivo: [.github/workflows/ci.yml](.github/workflows/ci.yml).
 2. Jest exige cobertura mínima: 90% líneas, funciones y sentencias, 80% ramas.
 3. Docker construye la imagen y despliega temporalmente la app en el runner.
 4. El smoke test verifica frontend, API, SQLite y métricas. Otra comprobación recrea el contenedor y confirma la persistencia.
-5. Promtool, amtool y Alloy validan los archivos de monitoreo.
+5. Promtool, amtool, Alloy y Loki validan sus configuraciones. El stack se inicia para comprobar métricas, logs y la llegada de AppDown a Alertmanager.
 6. En main se publica **esa misma imagen verificada** en GHCR, identificada por el SHA del commit.
 7. Con un runner propio configurado y `DEPLOY_ENABLED=true`, el job de despliegue actualiza un entorno permanente.
 
@@ -85,13 +87,14 @@ Alertas: AppDown tras un minuto sin respuesta y HttpServerErrors al aumentar los
 | src/server.js | Inicio y apagado |
 | public/ | Interfaz web |
 | tests/ | Pruebas unitarias y de integración |
-| scripts/ | Smoke test y monitor |
+| scripts/ | Smoke test, monitor y comprobación del stack y alertas |
 | monitoring/ | Prometheus, alertas, Loki/Alloy y Grafana |
 | Dockerfile, compose.yaml | Contenedores y persistencia |
 | docs/ | Instalación, pipeline, operaciones y exposición |
 
 ## Documentación y presentación
 
+- [Enlaces y texto de entrega](docs/ENTREGA.md)
 - [Instalación](docs/INSTALACION.md)
 - [Pipeline y despliegue](docs/PIPELINE.md)
 - [Manual de operaciones](docs/OPERACIONES.md)

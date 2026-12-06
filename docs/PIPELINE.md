@@ -13,9 +13,9 @@ Trabajar en ramas feature, hacer commits pequeños y abrir pull requests a main.
 | publish | container, cambio en main | Despliegue permanente |
 | deploy | publish, DEPLOY_ENABLED=true | Actualización del entorno demo |
 
-Quality usa Node 24, instalación reproducible, ESLint y Jest. Los umbrales de cobertura hacen fallar CI si faltan pruebas. container despliega la imagen en un entorno temporal, prueba salud, frontend y persistencia tras recreación, y valida la configuración de monitoreo. Se guardan cobertura, imagen y logs como artefactos.
+Quality usa Node 24, instalación reproducible, ESLint y Jest. Los umbrales de cobertura hacen fallar CI si faltan pruebas. container despliega la imagen en un entorno temporal, prueba salud, frontend y persistencia tras recreación, valida la configuración de monitoreo y levanta el stack completo. Comprueba métricas en Prometheus, logs enviados por Alloy a Loki, salud de Grafana y Alertmanager. Luego detiene app para verificar que AppDown llegue a Alertmanager. Se guardan cobertura, imagen y logs como artefactos.
 
-Publish descarga la imagen ya probada, le agrega la etiqueta `ghcr.io/propietario/repositorio:SHA` en minúsculas y la publica con GITHUB_TOKEN. No recompila una imagen distinta. El job está separado de pull requests.
+Publish descarga la imagen ya probada, le agrega la etiqueta `ghcr.io/propietario/repositorio-tareas-itla:SHA` en minúsculas y la publica con GITHUB_TOKEN. No recompila una imagen distinta. El job está separado de pull requests.
 
 ## Activar CI en GitHub
 
@@ -45,7 +45,7 @@ No se registra un runner ni se expone la máquina automáticamente desde este pr
 Registrar el SHA anterior antes de actualizar. En el host del despliegue:
 
 ```bash
-export APP_IMAGE=ghcr.io/propietario/repositorio:SHA_ANTERIOR
+export APP_IMAGE=ghcr.io/propietario/repositorio-tareas-itla:SHA_ANTERIOR
 docker compose pull app
 docker compose up -d --no-build --wait app
 ```
