@@ -39,7 +39,7 @@ Las pruebas HTTP y de navegador iniciaron su servidor en el mismo proceso de ver
 
 1. Docker CLI está instalado, pero no pudo conectar al pipe dockerDesktopLinuxEngine. No se pudo probar el contenedor ni el stack.
 2. La terminal no resolvió registry.npmjs.org ni github.com. Para instalar las dependencias se utilizaron paquetes que ya estaban disponibles en el caché local.
-3. La copia Git previa apunta a LeandriArt/Pipeline-CI-CD. El conector GitHub devolvió 404 para ese repositorio. Se solicitó el enlace del repositorio de entrega.
+3. El repositorio de entrega es https://github.com/LeandriArt/DevOps. Se confirmó acceso de lectura, pero la integración rechazó escribir con 403. La publicación se intenta mediante la sesión Git de VS Code.
 4. No hay un host Linux registrado con etiqueta devops-demo ni se ha activado DEPLOY_ENABLED para esta entrega.
 
 ## Evidencias incluidas

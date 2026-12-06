@@ -26,4 +26,4 @@ El lockfile y npm ci fijan dependencias. Una etiqueta por SHA identifica la vers
 
 ## Limitaciones encontradas durante la preparación
 
-La terminal de esta sesión no pudo resolver GitHub ni npm por red. El conector GitHub no pudo acceder al repositorio indicado por la copia anterior. Se usaron dependencias disponibles localmente para avanzar. Las verificaciones efectivamente ejecutadas y cualquier bloqueo final se registran en VERIFICACION.md.
+La terminal de esta sesión no pudo resolver GitHub ni npm por red. El repositorio nuevo permite lectura, pero la integración de GitHub rechazó escribir con 403. Se usaron dependencias disponibles localmente para avanzar. Las verificaciones efectivamente ejecutadas y cualquier bloqueo final se registran en VERIFICACION.md.
